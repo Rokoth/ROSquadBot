@@ -3,7 +3,7 @@ using ROTGBot.Contract.Model;
 
 namespace ROTGBot.Contract.Filters
 {
-    public abstract class Filter<T> : IFilter<T> where T : Entity
+    public abstract class Filter<T>
     {
         /// <summary>
         /// ctor
