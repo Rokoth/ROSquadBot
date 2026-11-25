@@ -32,22 +32,24 @@ namespace ROTGBot.Service
             client = wrapper;
         }
 
-        public async Task HandleUpdates(IEnumerable<Update> updates, CancellationToken cancellationToken)
+        public async Task<bool> HandleUpdates(IEnumerable<Update> updates, CancellationToken cancellationToken)
         {            
             ArgumentNullException.ThrowIfNull(updates);
-
+            bool success = true;
             foreach (var update in updates)
             {
                 try
                 {
                     await HandleMessage(update.Message, cancellationToken);
-                    await HandleCallback(update.CallbackQuery, cancellationToken);
+                    await HandleCallback(update.CallbackQuery, cancellationToken);                   
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Ошибка при обработке события");
+                    success = false;
                 }
             }
+            return success;
         }
 
         private async Task HandleMessage(Message? message, CancellationToken cancellationToken)
