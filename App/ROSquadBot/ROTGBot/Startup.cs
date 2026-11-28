@@ -1,12 +1,15 @@
 ﻿using Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ROTGBot.Db.Context;
 using ROTGBot.Db.Interface;
+using ROTGBot.Db.Model;
 using ROTGBot.Db.Repository;
 using ROTGBot.Service;
+using System.Text;
 
 namespace ROTGBot
 {
@@ -31,7 +34,11 @@ namespace ROTGBot
                 .AddAuthentication()
                 .AddJwtBearer("Token", (options) =>
                 {
-                    var settings = (Configuration.GetSection("AuthOptions")?.Get<AuthOptions>()) ?? throw new ArgumentNullException(nameof(AuthOptions));
+                    var authConfig = Configuration.GetSection("AuthOptions");
+                    if(authConfig==null)
+                    {
+                        throw new ArgumentNullException("AuthOptions");
+                    }
                     options.RequireHttpsMetadata = false;
                     options.SaveToken = true;
                     options.TokenValidationParameters = new TokenValidationParameters
@@ -39,15 +46,15 @@ namespace ROTGBot
                         //// укзывает, будет ли валидироваться издатель при валидации токена
                         ValidateIssuer = true,
                         //// строка, представляющая издателя
-                        ValidIssuer = settings.Issuer,
+                        ValidIssuer = authConfig.GetValue<string>("Issuer"),
                         //// будет ли валидироваться потребитель токена
                         ValidateAudience = true,
                         //// установка потребителя токена
-                        ValidAudience = settings.Audience,
+                        ValidAudience = authConfig.GetValue<string>("Audience"),
                         //// будет ли валидироваться время существования
                         ValidateLifetime = true,
                         // установка ключа безопасности
-                        IssuerSigningKey = settings.GetSymmetricSecurityKey(),
+                        IssuerSigningKey = GetSymmetricSecurityKey(authConfig.GetValue<string>("Key")!),
                         // валидация ключа безопасности
                         ValidateIssuerSigningKey = true,
                     };
@@ -104,6 +111,8 @@ namespace ROTGBot
 
 
         }
+
+        public SymmetricSecurityKey GetSymmetricSecurityKey(string key) => new(Encoding.ASCII.GetBytes(key));
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
