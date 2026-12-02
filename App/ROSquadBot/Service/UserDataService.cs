@@ -1,11 +1,11 @@
 ﻿using ROTGBot.Contract.Model;
 using ROTGBot.Db.Interface;
 using ROTGBot.Db.Model;
-using System.Reflection.Metadata.Ecma335;
-using User = Telegram.BotAPI.AvailableTypes.User;
 
 namespace ROTGBot.Service
 {
+
+
     public class UserDataService(IRepository<Db.Model.User> userRepo,
         IRepository<Role> roleRepo,
         IRepository<UserRole> userRoleRepo) : IUserDataService
