@@ -1,26 +1,33 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ROTGBot.Db.Context;
+using ROTGBot.Db.Model;
 
-namespace ROTGBot
+namespace ROSquadBot
 {
     public class ConfigDbProvider(Action<DbContextOptionsBuilder> options) : ConfigurationProvider
     {
         private readonly Action<DbContextOptionsBuilder> _options = options;
 
-        public override void Load()
+        public override void Load() => AddParameters(GetBuilderOptions(CreateBuilder()));
+
+        private static DbContextOptionsBuilder<DbPgContext> CreateBuilder() => new();
+
+        private DbContextOptions<DbPgContext> GetBuilderOptions(DbContextOptionsBuilder<DbPgContext> builder)
         {
-            var builder = new DbContextOptionsBuilder<DbPgContext>();
             _options(builder);
+            return builder.Options;
+        }
 
-            using var context = new DbPgContext(builder.Options);
-            var items = context.Settings
-                .AsNoTracking()
-                .ToList();
+        private void AddParameters(DbContextOptions<DbPgContext> options)
+        {
+            using var context = new DbPgContext(options);
+            GetSettings(context).ForEach(AddParameter);
+        }
 
-            foreach (var item in items)
-            {
-                Data.Add(item.ParamName, item.ParamValue);
-            }
-        }                
+        private void AddParameter(Settings item)
+            => Data.Add(item.ParamName, item.ParamValue);
+
+        private static List<Settings> GetSettings(DbPgContext context)
+            => [.. context.Settings.AsNoTracking()];
     }
 }
