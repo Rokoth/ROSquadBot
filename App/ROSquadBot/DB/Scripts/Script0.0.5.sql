@@ -7,7 +7,7 @@
 	createddate timestamp not null,
 	type int not null,
 	begindate timestamp not null,
-	enddate timestamp not null,
+	enddate timestamp null,
 	number int not null,
 	is_deleted boolean not nul default false
 );

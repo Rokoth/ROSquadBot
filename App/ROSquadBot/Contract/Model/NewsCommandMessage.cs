@@ -7,4 +7,10 @@
         public string? TextValue { get; set; }
     }
 
+    public class NewsCommandMessageCreator
+    {        
+        public long TGMessageId { get; set; }
+        public string? TextValue { get; set; }
+    }
+
 }

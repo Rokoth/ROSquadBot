@@ -9,8 +9,21 @@
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public NewsCommandType Type { get; set; } = NewsCommandType.Simple;
         public DateTime BeginDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public DateTime? EndDate { get; set; }
         public int? Number { get; set; }
+    }
+
+    public class NewsCommandCreator
+    {
+        public string Title { get; set; } = "Новая задача";
+        public string Description { get; set; } = "Новая задача";        
+        public Guid CreatorId { get; set; }        
+        public NewsCommandType Type { get; set; } = NewsCommandType.Simple;
+        public DateTime BeginDate { get; set; }
+        public DateTime? EndDate { get; set; }
+
+        public NewsCommandMessageCreator[] Messages { get; set; }
+
     }
 
     public enum NewsCommandState

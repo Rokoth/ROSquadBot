@@ -20,7 +20,7 @@ namespace ROTGBot.Db.Model
         [ColumnName("begindate")]
         public DateTime BeginDate { get; set; }
         [ColumnName("enddate")]
-        public DateTime EndDate { get; set; }
+        public DateTime? EndDate { get; set; }
         [ColumnName("number")]
         public int? Number { get; set; }
     }
